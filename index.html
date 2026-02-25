@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Do'kon Boshqaruv Tizimi</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <span class="logo-icon">🏪</span>
+      <a href="/index.html" class="logo-text">Do'konim</a>
+    </div>
+    <button class="sidebar-close" id="sidebarClose">✕</button>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-section="dashboard">
+      <span class="nav-icon">📊</span>
+      <span>Boshqaruv Paneli</span>
+    </a>
+    <a href="#" class="nav-item" data-section="sales">
+      <span class="nav-icon">💰</span>
+      <span>Savdolar</span>
+    </a>
+    <a href="#" class="nav-item" data-section="expenses">
+      <span class="nav-icon">💸</span>
+      <span>Xarajatlar</span>
+    </a>
+    <a href="#" class="nav-item" data-section="debts">
+      <span class="nav-icon">📋</span>
+      <span>Qarzlar</span>
+    </a>
+    <a href="#" class="nav-item" data-section="customers">
+      <span class="nav-icon">👥</span>
+      <span>Mijozlar</span>
+    </a>
+    <a href="#" class="nav-item" data-section="kassa">
+      <span class="nav-icon">🏦</span>
+      <span>Kassa</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-time" id="sidebarTime"></div>
+  </div>
+</aside>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay"></div>
+
+<!-- Main -->
+<div class="main-wrapper">
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn">☰</button>
+    <div class="topbar-title" id="topbarTitle">Boshqaruv Paneli</div>
+    <div class="topbar-right">
+      <div class="usd-badge" id="usdBadge">
+        <span>💵</span>
+        <span id="usdRate">Yuklanmoqda...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <!-- DASHBOARD -->
+    <section class="section active" id="section-dashboard">
+      <div class="section-header">
+        <h2>Boshqaruv Paneli</h2>
+        <p>Biznesingiz haqida umumiy ma'lumot</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon">💼</div>
+          <div class="stat-info">
+            <span class="stat-label">Kassa Balansi</span>
+            <span class="stat-value" id="dash-balance">0 so'm</span>
+          </div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">📈</div>
+          <div class="stat-info">
+            <span class="stat-label">Bugungi Kirim</span>
+            <span class="stat-value" id="dash-today-income">0 so'm</span>
+          </div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon">📉</div>
+          <div class="stat-info">
+            <span class="stat-label">Bugungi Chiqim</span>
+            <span class="stat-value" id="dash-today-expense">0 so'm</span>
+          </div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">✨</div>
+          <div class="stat-info">
+            <span class="stat-label">Sof Foyda</span>
+            <span class="stat-value" id="dash-profit">0 so'm</span>
+          </div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">🔴</div>
+          <div class="stat-info">
+            <span class="stat-label">Umumiy Qarz</span>
+            <span class="stat-value" id="dash-total-debt">0 so'm</span>
+          </div>
+        </div>
+        <div class="stat-card teal">
+          <div class="stat-icon">💵</div>
+          <div class="stat-info">
+            <span class="stat-label">Dollar Kursi</span>
+            <span class="stat-value" id="dash-usd">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h3>So'nggi 7 kunlik savdo</h3>
+          </div>
+          <canvas id="salesChart" height="120"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h3>Kirim / Chiqim nisbati</h3>
+          </div>
+          <canvas id="pieChart" height="120"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAVDOLAR -->
+    <section class="section" id="section-sales">
+      <div class="section-header">
+        <h2>Savdolar (Kirim)</h2>
+        <button class="btn-primary" onclick="openModal('saleModal')">+ Savdo qo'shish</button>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="salesSearch" placeholder="🔍 Mahsulot qidirish..." class="search-input" oninput="renderSales()" />
+        <select id="salesFilter" class="filter-select" onchange="renderSales()">
+          <option value="all">Barcha vaqt</option>
+          <option value="today">Bugun</option>
+          <option value="month">Bu oy</option>
+        </select>
+      </div>
+      <div class="summary-chips" id="salesSummary"></div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Mahsulot nomi</th>
+              <th>Soni</th>
+              <th>Narxi</th>
+              <th>Jami</th>
+              <th>Sana</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody id="salesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- XARAJATLAR -->
+    <section class="section" id="section-expenses">
+      <div class="section-header">
+        <h2>Xarajatlar (Chiqim)</h2>
+        <button class="btn-primary" onclick="openModal('expenseModal')">+ Xarajat qo'shish</button>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="expensesSearch" placeholder="🔍 Xarajat qidirish..." class="search-input" oninput="renderExpenses()" />
+        <select id="expensesFilter" class="filter-select" onchange="renderExpenses()">
+          <option value="all">Barcha vaqt</option>
+          <option value="today">Bugun</option>
+          <option value="month">Bu oy</option>
+        </select>
+      </div>
+      <div class="summary-chips" id="expensesSummary"></div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nomi</th>
+              <th>Summa</th>
+              <th>Sana</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody id="expensesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- QARZLAR -->
+    <section class="section" id="section-debts">
+      <div class="section-header">
+        <h2>Qarzlar</h2>
+        <button class="btn-primary" onclick="openModal('debtModal')">+ Qarz qo'shish</button>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="debtsSearch" placeholder="🔍 Ism yoki telefon..." class="search-input" oninput="renderDebts()" />
+        <select id="debtsFilter" class="filter-select" onchange="renderDebts()">
+          <option value="all">Barchasi</option>
+          <option value="unpaid">Faqat to'lanmaganlar</option>
+          <option value="paid">Faqat to'langanlar</option>
+        </select>
+      </div>
+      <div class="summary-chips" id="debtsSummary"></div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Ism Familiya</th>
+              <th>Telefon</th>
+              <th>Qarz summasi</th>
+              <th>Muddati</th>
+              <th>Holati</th>
+              <th>Izoh</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody id="debtsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MIJOZLAR -->
+    <section class="section" id="section-customers">
+      <div class="section-header">
+        <h2>Mijozlar</h2>
+        <button class="btn-primary" onclick="openModal('customerModal')">+ Mijoz qo'shish</button>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="customersSearch" placeholder="🔍 Mijoz qidirish..." class="search-input" oninput="renderCustomers()" />
+      </div>
+      <div class="customers-grid" id="customersGrid"></div>
+    </section>
+
+    <!-- KASSA -->
+    <section class="section" id="section-kassa">
+      <div class="section-header">
+        <h2>Kassa</h2>
+        <p>Real vaqtda balans hisoblash</p>
+      </div>
+      <div class="kassa-big">
+        <div class="kassa-balance-card">
+          <div class="kassa-icon">🏦</div>
+          <div class="kassa-label">Joriy Kassa Balansi</div>
+          <div class="kassa-amount" id="kassaBalance">0 so'm</div>
+        </div>
+      </div>
+      <div class="kassa-details">
+        <div class="kassa-detail-card income">
+          <h4>📈 Umumiy Kirim</h4>
+          <span id="kassaTotalIncome">0 so'm</span>
+        </div>
+        <div class="kassa-detail-card expense">
+          <h4>📉 Umumiy Chiqim</h4>
+          <span id="kassaTotalExpense">0 so'm</span>
+        </div>
+        <div class="kassa-detail-card profit">
+          <h4>✨ Sof Foyda</h4>
+          <span id="kassaProfit">0 so'm</span>
+        </div>
+      </div>
+      <div class="kassa-monthly">
+        <h3>Oylik hisobot</h3>
+        <canvas id="kassaMonthChart" height="100"></canvas>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL: Savdo -->
+<div class="modal-backdrop" id="saleModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Savdo qo'shish</h3>
+      <button class="modal-close" onclick="closeModal('saleModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Mahsulot nomi *</label>
+        <input type="text" id="sale-name" placeholder="Masalan: Choy" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Soni *</label>
+          <input type="number" id="sale-qty" placeholder="1" min="1" oninput="calcSaleTotal()" />
+        </div>
+        <div class="form-group">
+          <label>Narxi (so'm) *</label>
+          <input type="number" id="sale-price" placeholder="10000" min="0" oninput="calcSaleTotal()" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Jami (avtomatik)</label>
+        <input type="text" id="sale-total" placeholder="0 so'm" readonly class="readonly-input" />
+      </div>
+      <div class="form-group">
+        <label>Sana</label>
+        <input type="date" id="sale-date" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('saleModal')">Bekor qilish</button>
+      <button class="btn-primary" onclick="addSale()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Xarajat -->
+<div class="modal-backdrop" id="expenseModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Xarajat qo'shish</h3>
+      <button class="modal-close" onclick="closeModal('expenseModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Xarajat nomi *</label>
+        <input type="text" id="exp-name" placeholder="Masalan: Elektr" />
+      </div>
+      <div class="form-group">
+        <label>Summa (so'm) *</label>
+        <input type="number" id="exp-amount" placeholder="50000" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Sana</label>
+        <input type="date" id="exp-date" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('expenseModal')">Bekor qilish</button>
+      <button class="btn-primary" onclick="addExpense()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Qarz -->
+<div class="modal-backdrop" id="debtModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Qarz qo'shish</h3>
+      <button class="modal-close" onclick="closeModal('debtModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ism *</label>
+          <input type="text" id="debt-fname" placeholder="Ism" />
+        </div>
+        <div class="form-group">
+          <label>Familiya *</label>
+          <input type="text" id="debt-lname" placeholder="Familiya" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Telefon *</label>
+        <input type="tel" id="debt-phone" placeholder="+998 90 000 00 00" />
+      </div>
+      <div class="form-group">
+        <label>Qarz summasi (so'm) *</label>
+        <input type="number" id="debt-amount" placeholder="100000" min="0" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Qarz olingan sana</label>
+          <input type="date" id="debt-date" />
+        </div>
+        <div class="form-group">
+          <label>To'lov muddati</label>
+          <input type="date" id="debt-due" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Izoh</label>
+        <textarea id="debt-note" placeholder="Qo'shimcha ma'lumot..." rows="2"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('debtModal')">Bekor qilish</button>
+      <button class="btn-primary" onclick="addDebt()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Mijoz qo'shish -->
+<div class="modal-backdrop" id="customerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="customerModalTitle">Mijoz qo'shish</h3>
+      <button class="modal-close" onclick="closeModal('customerModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ism *</label>
+          <input type="text" id="cust-fname" placeholder="Ism" />
+        </div>
+        <div class="form-group">
+          <label>Familiya *</label>
+          <input type="text" id="cust-lname" placeholder="Familiya" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Telefon *</label>
+        <input type="tel" id="cust-phone" placeholder="+998 90 000 00 00" />
+      </div>
+      <div class="form-group">
+        <label>Manzil</label>
+        <input type="text" id="cust-address" placeholder="Shahar, ko'cha..." />
+      </div>
+      <input type="hidden" id="cust-edit-id" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('customerModal')">Bekor qilish</button>
+      <button class="btn-primary" onclick="saveCustomer()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
